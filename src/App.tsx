@@ -3,6 +3,7 @@ import { AuthProvider } from './contexts/AuthContext';
 import { Home } from './components/Home';
 import { Login } from './components/Login';
 import { Register } from './components/Register';
+import { TermsOfService, PrivacyPolicy } from './components/PolicyPages';
 import './components/PortalFrame.css';
 import './App.css';
 
@@ -20,6 +21,8 @@ function App() {
               <Route path="/" element={<Home />} />
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
+              <Route path="/terms" element={<TermsOfService />} />
+              <Route path="/privacy" element={<PrivacyPolicy />} />
             </Routes>
           </div>
         </div>

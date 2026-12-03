@@ -159,24 +159,23 @@ npm run lint
 
 The application expects the following API endpoints:
 
-### POST `/api/auth/register`
+### POST `/register`
 Request:
 ```json
 {
   "username": "string",
   "email": "string",
-  "password": "string"
+  "password": "string",
+  "acceptedTerms": true
 }
 ```
 
 Response:
 ```json
 {
-  "token": "string",
-  "user": {
-    "id": "string",
-    "username": "string",
-    "email": "string"
+  "player": {
+    "id": 1,
+    "username": "string"
   }
 }
 ```

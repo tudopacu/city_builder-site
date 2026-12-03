@@ -13,6 +13,7 @@ export function Register() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [validationError, setValidationError] = useState('');
   
   const { register, loading, error } = useAuth();
@@ -39,7 +40,7 @@ export function Register() {
     }
 
     // Attempt registration
-    const success = await register({ username, email, password });
+    const success = await register({ username, email, password, acceptedTerms });
     
     if (success) {
       navigate('/');
@@ -58,11 +59,13 @@ export function Register() {
         <AuthField id="confirmPassword" type="password" label="Confirm password" autoComplete="new-password"
           value={confirmPassword} onChange={setConfirmPassword} disabled={loading} />
         <div className="register-agreement">
-          <input id="agreement" type="checkbox" name="agreement" aria-labelledby="agreement-text" required disabled={loading} />
+          <input id="agreement" type="checkbox" name="acceptedTerms" aria-labelledby="agreement-text"
+            checked={acceptedTerms} onChange={(event) => setAcceptedTerms(event.currentTarget.checked)}
+            required disabled={loading} />
           <span id="agreement-text">
             <label htmlFor="agreement">I agree to the</label>{' '}
-            <a href="/terms" target="_blank" rel="noopener">Terms of Service</a> and{' '}
-            <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>
+            <Link to="/terms" target="_blank" rel="noopener">Terms of Service</Link> and acknowledge the{' '}
+            <Link to="/privacy" target="_blank" rel="noopener">Privacy Policy</Link>
           </span>
         </div>
         {(validationError || error) && (
