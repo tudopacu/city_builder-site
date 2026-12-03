@@ -1,5 +1,7 @@
 import { useState, FormEvent } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { AuthField } from './AuthField';
+import { AuthLayout } from './AuthLayout';
 import { useAuth } from '../contexts/useAuth';
 
 /**
@@ -45,73 +47,34 @@ export function Register() {
   };
 
   return (
-    <div className="auth-container">
-      <div className="auth-card">
-        <h1>Register for City Builder2</h1>
-        <form onSubmit={handleSubmit} className="auth-form">
-          <div className="form-group">
-            <label htmlFor="username">Username</label>
-            <input
-              id="username"
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              disabled={loading}
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="email">Email</label>
-            <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              disabled={loading}
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="password">Password</label>
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              disabled={loading}
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="confirmPassword">Confirm Password</label>
-            <input
-              id="confirmPassword"
-              type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              disabled={loading}
-              required
-            />
-          </div>
-
-          {(validationError || error) && (
-            <div className="error-message">
-              {validationError || error}
-            </div>
-          )}
-
-          <button type="submit" disabled={loading} className="btn-primary">
-            {loading ? 'Registering...' : 'Register'}
-          </button>
-        </form>
-
-        <p className="auth-link">
-          Already have an account? <Link to="/login">Login here</Link>
-        </p>
-      </div>
-    </div>
+    <AuthLayout page="register" title="CREATE ACCOUNT">
+      <form onSubmit={handleSubmit} className="login-form">
+        <AuthField id="username" type="text" label="Username" autoComplete="username"
+          value={username} onChange={setUsername} disabled={loading} />
+        <AuthField id="email" type="email" label="Email" autoComplete="email"
+          value={email} onChange={setEmail} disabled={loading} />
+        <AuthField id="password" type="password" label="Password" autoComplete="new-password"
+          value={password} onChange={setPassword} disabled={loading} />
+        <AuthField id="confirmPassword" type="password" label="Confirm password" autoComplete="new-password"
+          value={confirmPassword} onChange={setConfirmPassword} disabled={loading} />
+        <div className="register-agreement">
+          <input id="agreement" type="checkbox" name="agreement" aria-labelledby="agreement-text" required disabled={loading} />
+          <span id="agreement-text">
+            <label htmlFor="agreement">I agree to the</label>{' '}
+            <a href="/terms" target="_blank" rel="noopener">Terms of Service</a> and{' '}
+            <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>
+          </span>
+        </div>
+        {(validationError || error) && (
+          <div className="login-error" role="alert">{validationError || error}</div>
+        )}
+        <button type="submit" disabled={loading} className="portal-button login-submit">
+          <span>{loading ? 'REGISTERING…' : 'REGISTER'}</span>
+        </button>
+      </form>
+      <p className="login-links register-login-link">
+        Already have an account? <Link to="/login">Log in</Link>
+      </p>
+    </AuthLayout>
   );
 }

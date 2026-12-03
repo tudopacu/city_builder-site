@@ -1,107 +1,74 @@
 import { useEffect } from 'react';
+import { Navigate, useNavigate } from 'react-router-dom';
+import { GAME_BASE_URL } from '../config/config';
 import { useAuth } from '../contexts/useAuth';
-import { useNavigate } from 'react-router-dom';
-import { GAME_BASE_URL } from '../config/config.ts';
 import { NewsFeed } from './NewsFeed';
+import { TopMenu } from './TopMenu';
+import './Home.css';
 
-/**
- * Home Component Module
- * Main landing page for authenticated users
- */
+const plannedFeatures = [
+  { label: 'City management', icon: 'cities' },
+  { label: 'Resource tracking', icon: 'resources' },
+  { label: 'News and updates', icon: 'nav-wiki' },
+  { label: 'Leaderboards', icon: 'leaderboard' },
+];
+
 export function Home() {
-  const { isAuthenticated, player, logout, validateSession } = useAuth();
+  const { isAuthenticated, loading, player, logout, validateSession } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (isAuthenticated && !loading && !validateSession()) {
+      void logout();
+    }
+  }, [isAuthenticated, loading, logout, validateSession]);
 
   const handleLogout = async () => {
     try {
       await logout();
     } finally {
-      navigate('/login');
+      navigate('/login', { replace: true });
     }
   };
 
-  const openWithGet = (url: string, params: string) => {
-    window.open(url + "?token=" + params, "_blank");
-  }
-
   const handleGame = async () => {
     const authToken = validateSession();
-
     if (!authToken) {
       await handleLogout();
       return;
     }
-    openWithGet(GAME_BASE_URL, authToken);
+    window.open(`${GAME_BASE_URL}?token=${encodeURIComponent(authToken)}`, '_blank', 'noopener');
   };
 
-  useEffect(() => {
-    if (!isAuthenticated) {
-      navigate('/login');
-      return;
-    }
-
-    const authToken = validateSession();
-
-    if (!authToken) {
-      void (async () => {
-        try {
-          await logout();
-        } finally {
-          navigate('/login');
-        }
-      })();
-    }
-  }, [isAuthenticated, logout, navigate, validateSession]);
-
   if (!isAuthenticated) {
-    return (
-      <div className="home-container">
-        <div className="home-card">
-          <h1>Welcome to City Builder</h1>
-          <p>Build and manage your own virtual city!</p>
-          <div className="home-actions">
-            <button onClick={() => navigate('/login')} className="btn-primary">
-              Login
-            </button>
-            <button onClick={() => navigate('/register')} className="btn-secondary">
-              Register
-            </button>
-          </div>
-        </div>
-      </div>
-    );
+    return loading ? null : <Navigate to="/login" replace />;
   }
 
   return (
-    <div className="home-layout">
-      <section className="news-section" aria-label="Latest news">
-        <NewsFeed />
-      </section>
-      <div className="user-section">
-        <div className="home-card">
-          <h1>Welcome back, {player?.username}!</h1>
-          <div className="user-info">
-            <h2>Player Dashboard</h2>
-            <p>This is where your city building adventure begins!</p>
-            <p className="info-text">
-              Future features will include:
-            </p>
-            <ul>
-              <li>City management</li>
-              <li>Resource tracking</li>
-              <li>News and updates</li>
-              <li>Leaderboards</li>
-            </ul>
-          </div>
-          <div className="home-actions">
-            <button onClick={handleGame} className="btn-primary">
-              Play Game
-            </button>
-            <button onClick={handleLogout} className="btn-danger">
-              Logout
-            </button>
-          </div>
-        </div>
+    <div className="home-screen">
+      <div className="home-stage">
+        <TopMenu />
+        <main className="home-panels">
+          <NewsFeed />
+          <section className="portal-panel welcome-panel" aria-labelledby="welcome-heading">
+            <header className="welcome-heading">
+              <h1 id="welcome-heading">Welcome back, {player?.username}!</h1>
+              <p>Player Dashboard</p>
+            </header>
+            <div className="welcome-features">
+              <h2>Planned features</h2>
+              <ul>
+                {plannedFeatures.map(({ label, icon }) => (
+                  <li key={label}><img src={`/images/home/${icon}.png`} alt="" />{label}</li>
+                ))}
+              </ul>
+            </div>
+            <div className="home-actions">
+              <button type="button" className="portal-button" onClick={handleGame}>Play Game</button>
+              <button type="button" className="portal-button logout-button" onClick={handleLogout}>Log Out</button>
+            </div>
+          </section>
+        </main>
       </div>
     </div>
   );

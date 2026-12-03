@@ -1,0 +1,203 @@
+.login-screen {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: max(7px, calc((100svh - 941px) / 2 + 7px)) 16px 40px;
+  color: #efebe4;
+  background: #0b1921 url('/images/rise-login-background.jpg') center / cover;
+  font: 1rem/1.25 'Times New Roman', Times, serif;
+  text-align: center;
+}
+
+.login-composition {
+  width: min(100%, 612px);
+  margin-inline: auto;
+}
+
+.login-logo {
+  display: block;
+  width: min(74%, 368px);
+  height: auto;
+  margin: 0 auto;
+}
+
+.login-tagline {
+  margin: 0;
+  color: #eadfc9;
+  font-size: clamp(12px, 2.9vw, 18px);
+  letter-spacing: clamp(3px, 1.3vw, 8.7px);
+  line-height: 32px;
+}
+
+.login-panel {
+  margin-top: 25px;
+  min-height: 478px;
+  padding: 32px 10.46% 44px;
+}
+
+.login-heading h1 {
+  margin: 0;
+  color: #fff1cb;
+  font: 400 clamp(22px, 4.7vw, 31px)/46px 'Times New Roman', Times, serif;
+  letter-spacing: clamp(2px, .95vw, 6.1px);
+}
+.login-heading p {
+  margin: 1px 0 36px;
+  color: #e6d8bd;
+  font-size: clamp(17px, 3.5vw, 22px);
+  line-height: 33px;
+}
+
+.login-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.login-field {
+  display: flex;
+  align-items: center;
+  height: 55px;
+  gap: 29px;
+  padding: 0 17px 0 24px;
+  border: 1px solid #a79885;
+  border-radius: 9px;
+  background: rgb(8 20 28 / 80%);
+}
+.login-screen svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.login-field-icon { width: 28px; height: 32px; color: #e4c18a; }
+.login-field input {
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 20px;
+  color: #fff1cb;
+}
+.login-field input::placeholder { color: #e2dfd7; opacity: 1; }
+.login-field:focus-within { outline: 2px solid #edbb6e; outline-offset: 2px; }
+
+.login-password-toggle {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  width: 44px;
+  margin-right: -6px;
+  padding: 0;
+  background: transparent;
+  color: #eeeae2;
+}
+.login-password-toggle svg { width: 30px; height: 22px; }
+.login-error { color: #ffcfb9; }
+
+.login-submit { margin-top: 16px; }
+
+.login-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 8px;
+  margin-top: 26px;
+  min-height: 38px;
+}
+.login-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 15px;
+  font-size: 19px;
+  color: #efebe4;
+  text-underline-offset: 3px;
+}
+.login-link-icon { width: 26px; height: 25px; color: #e4c18a; }
+.login-link-divider { width: 1px; height: 24px; background: #b29e80; }
+
+.login-language {
+  position: absolute;
+  top: 34px;
+  right: clamp(16px, 2.7vw, 45px);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border: 1px solid #c5a16c;
+  border-radius: 6px;
+  background: rgb(8 11 13 / 84%);
+  color: #e4c18a;
+}
+.login-language select { border: 0; background: transparent; color: #f2e8d7; font: inherit; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 650px) {
+  .login-screen { padding-top: 55px; }
+  .login-language { top: 10px; }
+  .login-panel { min-height: 0; padding: 24px 6% 34px; margin-top: 20px; }
+  .login-heading h1 { line-height: 1.3; }
+  .login-heading p { margin: 6px 0 22px; line-height: 1.3; }
+  .login-field { padding-inline: 12px; gap: 12px; }
+  .login-field input { font-size: 17px; }
+  .login-links { flex-wrap: wrap; gap: 12px; }
+  .login-links a { font-size: 16px; gap: 6px; }
+}
+@media (max-width: 370px) {
+  .login-links { flex-direction: column; }
+  .login-link-divider { display: none; }
+}
+
+.register-screen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  padding-block: 12px 38px;
+  background-image: url('/images/rise-register-background.jpg');
+}
+.register-screen .login-logo { width: clamp(195px, 26vh, 300px); max-width: 65%; }
+.register-screen .login-heading { margin-bottom: 20px; }
+.register-screen .login-panel { padding-block: 28px 32px; }
+.register-screen .register-login-link { justify-content: center; flex-direction: row; margin-top: 16px; }
+.register-agreement {
+  display: flex;
+  align-items: center;
+  justify-self: center;
+  gap: 12px;
+  min-height: 28px;
+  text-align: left;
+}
+.register-agreement label { cursor: pointer; }
+.register-agreement input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  accent-color: #51e1ed;
+  cursor: pointer;
+}
+.register-agreement input:checked { box-shadow: 0 0 8px rgb(81 225 237 / 48%); }
+.register-agreement :focus-visible { outline: 2px solid #edbb6e; outline-offset: 3px; }
+.register-agreement a { color: #e4c18a; text-underline-offset: 3px; }
+.register-screen .login-submit { margin-top: 0; }
+
+@media (max-width: 650px) {
+  .register-screen {
+    padding-top: 46px;
+    align-content: start;
+    background-image: linear-gradient(to bottom, transparent 74%, #0b1921),
+                      url('/images/rise-register-background.jpg');
+    background-size: 100% max(245px, 60vw), auto max(245px, 60vw);
+    background-repeat: no-repeat;
+    background-position: center top;
+  }
+}

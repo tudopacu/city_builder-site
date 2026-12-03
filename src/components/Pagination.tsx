@@ -1,52 +1,24 @@
-/**
- * Pagination Component Props
- */
 interface PaginationProps {
   currentPage: number;
   totalPages: number;
   onPageChange: (page: number) => void;
 }
 
-/**
- * Pagination Component
- * Displays pagination controls for news feed
- */
 export function Pagination({ currentPage, totalPages, onPageChange }: PaginationProps) {
-  if (totalPages <= 1) {
-    return null;
-  }
-
-  const handlePrevious = () => {
-    if (currentPage > 1) {
-      onPageChange(currentPage - 1);
-    }
-  };
-
-  const handleNext = () => {
-    if (currentPage < totalPages) {
-      onPageChange(currentPage + 1);
-    }
-  };
-
   return (
-    <div className="pagination">
-      <button
-        onClick={handlePrevious}
-        disabled={currentPage === 1}
-        className="btn-secondary pagination-btn"
-      >
-        Previous
+    <nav className="news-pagination" aria-label="News pages">
+      <button type="button" className="more-news-button" disabled={currentPage >= totalPages}
+        onClick={() => onPageChange(currentPage + 1)}>
+        More News
       </button>
-      <span className="pagination-info">
-        Page {currentPage} of {totalPages}
-      </span>
-      <button
-        onClick={handleNext}
-        disabled={currentPage === totalPages}
-        className="btn-secondary pagination-btn"
-      >
-        Next
-      </button>
-    </div>
+      {currentPage > 1 && (
+        <div className="news-page-history">
+          <button type="button" className="portal-button" onClick={() => onPageChange(currentPage - 1)}>
+            Previous
+          </button>
+          {totalPages >= currentPage && <span>Page {currentPage} of {totalPages}</span>}
+        </div>
+      )}
+    </nav>
   );
 }

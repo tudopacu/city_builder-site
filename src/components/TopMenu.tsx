@@ -1,34 +1,28 @@
-const menuItems = [
-  { label: 'Home', path: '/' },
-  { label: 'Tutorials', path: '/tutorials' },
-  { label: 'Forum', path: '/forum' },
-  { label: 'Help', path: '/help' },
-  { label: 'Media', path: '/media' },
-  { label: 'Wiki', path: '/wiki' },
-];
+import { Link } from 'react-router-dom';
 
-/**
- * TopMenu Component
- * Navigation menu that spans the entire width of the page
- */
+const menuItems = ['Home', 'Tutorials', 'Help', 'Media', 'Forum', 'Wiki'];
+
 export function TopMenu() {
-
   return (
-    <nav className="top-menu">
-      <div className="top-menu-container">
-        {menuItems.map((item) => (
-          <button
-            key={item.label}
-            className="top-menu-button"
-            onClick={() => {
-              // Navigation will be implemented in the future
-              console.log(`Navigate to ${item.path}`);
-            }}
-          >
-            {item.label}
-          </button>
-        ))}
+    <header className="home-header">
+      <div className="home-brand">
+        <img src="/images/home/wordmark.png" alt="Rise of Epochs" width="305" height="170" />
+        <p>Build · Explore · Evolve</p>
       </div>
-    </nav>
+      <nav className="home-menu" aria-label="Main navigation">
+        {menuItems.map((label) => {
+          const content = <>
+            <img src={`/images/home/nav-${label.toLowerCase()}.png`} alt="" />
+            {label}
+          </>;
+
+          return label === 'Home' ? (
+            <Link key={label} to="/" aria-current="page">{content}</Link>
+          ) : (
+            <button key={label} type="button" disabled title={`${label} is coming soon`}>{content}</button>
+          );
+        })}
+      </nav>
+    </header>
   );
 }

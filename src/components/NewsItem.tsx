@@ -1,24 +1,25 @@
 import type { NewsItem as NewsItemType } from '../types/news';
 import { CDN_BASE_URL } from '../config/config';
 
+const fallbackImage = '/images/home/news-landscape.png';
+
 /**
  * NewsItem Component Props
  */
 interface NewsItemProps {
   item: NewsItemType;
-  isNewest?: boolean;
 }
 
 /**
  * NewsItem Component
  * Displays a single news article with image on left and text on right
  */
-export function NewsItem({ item, isNewest = false }: NewsItemProps) {
+export function NewsItem({ item }: NewsItemProps) {
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     return date.toLocaleDateString('en-US', {
       year: 'numeric',
-      month: 'long',
+      month: 'short',
       day: 'numeric',
     });
   };
@@ -35,15 +36,16 @@ export function NewsItem({ item, isNewest = false }: NewsItemProps) {
   };
 
   return (
-    <div className={`news-item${isNewest ? ' news-item-newest' : ''}`}>
-      <div className="news-item-image">
-        <img src={getImageUrl(item.image_url)} alt={item.title} />
+    <article className="news-item">
+      <img className="news-image" src={getImageUrl(item.image_url) || fallbackImage} alt=""
+        onError={({ currentTarget }) => {
+          if (currentTarget.getAttribute('src') !== fallbackImage) currentTarget.src = fallbackImage;
+        }} />
+      <div>
+        <h3>{item.title}</h3>
+        <time dateTime={item.created_at}>{formatDate(item.created_at)}</time>
+        <p>{item.content}</p>
       </div>
-      <div className="news-item-content">
-        <h3 className="news-item-title">{item.title}</h3>
-        <p className="news-item-date">{formatDate(item.created_at)}</p>
-        <p className="news-item-text">{item.content}</p>
-      </div>
-    </div>
+    </article>
   );
 }

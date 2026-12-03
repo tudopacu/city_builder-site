@@ -3,7 +3,7 @@ import { AuthProvider } from './contexts/AuthContext';
 import { Home } from './components/Home';
 import { Login } from './components/Login';
 import { Register } from './components/Register';
-import { TopMenu } from './components/TopMenu';
+import './components/PortalFrame.css';
 import './App.css';
 
 /**
@@ -15,7 +15,6 @@ function App() {
     <AuthProvider>
       <Router>
         <div className="app">
-          <TopMenu />
           <div className="app-content">
             <Routes>
               <Route path="/" element={<Home />} />

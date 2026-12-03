@@ -1,82 +1,51 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { newsApi } from '../modules/newsApi';
+import type { NewsResponse } from '../types/news';
 import { NewsItem } from './NewsItem';
 import { Pagination } from './Pagination';
-import type { NewsItem as NewsItemType } from '../types/news';
 
-/**
- * NewsFeed Component
- * Displays news articles with pagination
- */
+const pageSize = 3;
+
 export function NewsFeed() {
-  const [news, setNews] = useState<NewsItemType[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const pageSize = 5;
+  const [response, setResponse] = useState<NewsResponse | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    const fetchNews = async () => {
-      setLoading(true);
-      setError(null);
+    let active = true;
+    newsApi.getNews(currentPage, pageSize).then((result) => {
+      if (active) setResponse(result);
+    });
+    return () => { active = false; };
+  }, [currentPage, attempt]);
 
-      const response = await newsApi.getNews(currentPage, pageSize);
-
-      if (response.success) {
-        setNews(response.news);
-        setTotalPages(Math.ceil(response.total / pageSize));
-      } else {
-        setError(response.message || 'Failed to load news');
-        setNews([]);
-      }
-
-      setLoading(false);
-    };
-
-    fetchNews();
-  }, [currentPage]);
-
-  const handlePageChange = (page: number) => {
+  const changePage = (page: number) => {
+    setResponse(null);
     setCurrentPage(page);
   };
 
-  if (loading) {
-    return (
-      <div className="news-feed">
-        <p className="loading-message">Loading news...</p>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="news-feed">
-        <p className="error-message">{error}</p>
-      </div>
-    );
-  }
-
-  if (news.length === 0) {
-    return (
-      <div className="news-feed">
-        <p className="info-text">No news articles available at the moment.</p>
-      </div>
-    );
-  }
-
   return (
-    <div className="news-feed">
-      <div className="news-list">
-        {news.map((item, index) => (
-          <NewsItem key={item.id} item={item} isNewest={index === 0 && currentPage === 1} />
-        ))}
-      </div>
-      <Pagination
-        currentPage={currentPage}
-        totalPages={totalPages}
-        onPageChange={handlePageChange}
-      />
-    </div>
+    <section className="portal-panel news-panel" aria-labelledby="news-heading">
+      <h2 id="news-heading">News</h2>
+      {!response ? (
+        <p className="news-status" role="status">Loading news…</p>
+      ) : !response.success ? (
+        <div className="news-status">
+          <p role="alert">News could not be loaded.</p>
+          <button type="button" className="portal-button" onClick={() => {
+            setResponse(null);
+            setAttempt(attempt + 1);
+          }}>Try again</button>
+        </div>
+      ) : response.news.length === 0 ? (
+        <p className="news-status">No news articles available at the moment.</p>
+      ) : (
+        <div className="news-list">
+          {response.news.map((item) => <NewsItem key={item.id} item={item} />)}
+        </div>
+      )}
+      <Pagination currentPage={currentPage} totalPages={response?.success ? Math.ceil(response.total / pageSize) : 0}
+        onPageChange={changePage} />
+    </section>
   );
 }
