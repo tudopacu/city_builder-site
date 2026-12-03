@@ -9,7 +9,7 @@ export interface AuthContextType extends AuthState {
   register: (data: RegisterRequest) => Promise<boolean>;
   login: (data: LoginRequest) => Promise<boolean>;
   logout: () => Promise<void>;
-  validateSession: () => string | null;
+  validateSession: () => boolean;
 }
 
 /**
@@ -26,16 +26,6 @@ const STORAGE_KEYS = {
 } as const;
 
 const SESSION_MAX_AGE_MS = 24 * 60 * 60 * 1000;
-
-const getCookie = (name: string): string | null => {
-  const value = `; ${document.cookie}`;
-  const parts = value.split(`; ${name}=`);
-  if (parts.length === 2) {
-    return parts.pop()!.split(';').shift() || null;
-  }
-
-  return null;
-};
 
 /**
  * Authentication Provider Props
@@ -56,26 +46,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
     error: null,
   });
 
-  const validateSession = useCallback((): string | null => {
+  const validateSession = useCallback((): boolean => {
     const userJson = localStorage.getItem(STORAGE_KEYS.PLAYER);
     const lastLoginAt = localStorage.getItem(STORAGE_KEYS.LAST_LOGIN_AT);
-    const authToken = getCookie('auth_token');
-
-    if (!userJson || !lastLoginAt || !authToken) {
-      localStorage.removeItem(STORAGE_KEYS.PLAYER);
-      localStorage.removeItem(STORAGE_KEYS.LAST_LOGIN_AT);
-      setState(prev => ({
-        ...prev,
-        isAuthenticated: false,
-        player: null,
-        loading: false,
-      }));
-      return null;
-    }
-
+    const hasSessionCookie = document.cookie.split(';').some(cookie => /^auth_token=.+/.test(cookie.trim()));
     const sessionAge = Date.now() - Number(lastLoginAt);
 
-    if (Number.isNaN(sessionAge) || sessionAge > SESSION_MAX_AGE_MS) {
+    if (!userJson || !lastLoginAt || !hasSessionCookie || Number.isNaN(sessionAge) || sessionAge > SESSION_MAX_AGE_MS) {
       localStorage.removeItem(STORAGE_KEYS.PLAYER);
       localStorage.removeItem(STORAGE_KEYS.LAST_LOGIN_AT);
       setState(prev => ({
@@ -84,10 +61,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
         player: null,
         loading: false,
       }));
-      return null;
+      return false;
     }
 
-    return authToken;
+    return true;
   }, []);
 
   /**

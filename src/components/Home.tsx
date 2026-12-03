@@ -24,13 +24,12 @@ export function Home() {
   }, [isAuthenticated, loading, logout, validateSession]);
 
   const handleGame = async () => {
-    const authToken = validateSession();
-    if (!authToken) {
+    if (!validateSession()) {
       await logout();
       navigate('/login');
       return;
     }
-    window.open(`${GAME_BASE_URL}?token=${encodeURIComponent(authToken)}`, '_blank', 'noopener');
+    window.open(GAME_BASE_URL, '_blank', 'noopener');
   };
 
   return (

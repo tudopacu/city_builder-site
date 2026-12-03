@@ -1,0 +1,42 @@
+.portal-page {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  padding: clamp(40px, 5vw, 64px) clamp(12px, 4vw, 64px);
+  background-color: #0b1921;
+  color: #efe7d8;
+  font: 1.125rem/1.6 'Times New Roman', Times, serif;
+  text-align: left;
+}
+
+.portal-page::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: center / cover no-repeat var(--page-scenery);
+}
+
+.page-terms { --page-scenery: url('/images/rise-terms-background.jpg'); }
+.page-privacy { --page-scenery: url('/images/rise-privacy-background.jpg'); }
+
+.portal-document {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: clamp(42px, 5vw, 56px) clamp(22px, 5vw, 56px);
+}
+
+.portal-document > header {
+  margin: 1.5rem 0;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #75644e;
+  text-align: center;
+}
+
+.portal-document > header img { width: min(60%, 195px); }
+.portal-document > header p { color: #d3c4ad; font-size: 1rem; }
+.portal-document h1 { margin: .75rem 0 .25rem; font-size: clamp(2rem, 5vw, 2.75rem); }
+.portal-document h2 { margin: 1.5rem 0 .3rem; font-size: 1.5rem; }
+.portal-document h1, .portal-document h2 { color: #fff1cb; font-weight: 400; line-height: 1.2; }
+.portal-document a { color: #f0c988; text-underline-offset: .15em; }
+.portal-document a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
