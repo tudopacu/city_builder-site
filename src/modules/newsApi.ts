@@ -9,15 +9,9 @@ export const newsApi = {
   /**
    * Fetch news articles with pagination
    */
-  async getNews(page: number = 1, pageSize: number = 5): Promise<NewsResponse> {
+  async getNews(page: number = 1, pageSize: number = 10): Promise<NewsResponse> {
     try {
-      const response = await fetch(`${API_BASE_URL}/news?page=${page}&pageSize=${pageSize}`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include',
-      });
+      const response = await fetch(`${API_BASE_URL || '/api'}/news?page=${page}&pageSize=${pageSize}`);
 
       const result = await response.json();
       
@@ -25,7 +19,8 @@ export const newsApi = {
         return {
           success: false,
           news: [],
-          total: 0,
+          totalCount: 0,
+          totalPages: 0,
           page,
           pageSize,
           message: result.error || 'Failed to fetch news',
@@ -35,7 +30,8 @@ export const newsApi = {
       return {
         success: true,
         news: result.news || [],
-        total: result.total || 0,
+        totalCount: result.totalCount,
+        totalPages: result.totalPages,
         page: result.page || page,
         pageSize: result.pageSize || pageSize,
       };
@@ -43,7 +39,8 @@ export const newsApi = {
       return {
         success: false,
         news: [],
-        total: 0,
+        totalCount: 0,
+        totalPages: 0,
         page,
         pageSize,
         message: error instanceof Error ? error.message : 'Network error occurred',

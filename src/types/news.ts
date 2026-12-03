@@ -2,7 +2,7 @@
  * News article item
  */
 export interface NewsItem {
-  id: string;
+  id: number;
   title: string;
   content: string;
   image_url: string;
@@ -15,7 +15,8 @@ export interface NewsItem {
 export interface NewsResponse {
   success: boolean;
   news: NewsItem[];
-  total: number;
+  totalCount: number;
+  totalPages: number;
   page: number;
   pageSize: number;
   message?: string;

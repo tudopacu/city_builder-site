@@ -3,6 +3,7 @@ import { AuthProvider } from './contexts/AuthContext';
 import { Home } from './components/Home';
 import { Login } from './components/Login';
 import { Register } from './components/Register';
+import { NewsPage } from './components/NewsPage';
 import { TermsOfService, PrivacyPolicy } from './components/PolicyPages';
 import './components/PortalFrame.css';
 import './App.css';
@@ -19,6 +20,7 @@ function App() {
           <div className="app-content">
             <Routes>
               <Route path="/" element={<Home />} />
+              <Route path="/news" element={<NewsPage />} />
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
               <Route path="/terms" element={<TermsOfService />} />

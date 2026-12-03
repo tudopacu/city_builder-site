@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { GAME_BASE_URL } from '../config/config';
 import { useAuth } from '../contexts/useAuth';
 import { NewsFeed } from './NewsFeed';
@@ -23,37 +23,34 @@ export function Home() {
     }
   }, [isAuthenticated, loading, logout, validateSession]);
 
-  const handleLogout = async () => {
-    try {
-      await logout();
-    } finally {
-      navigate('/login', { replace: true });
-    }
-  };
-
   const handleGame = async () => {
     const authToken = validateSession();
     if (!authToken) {
-      await handleLogout();
+      await logout();
+      navigate('/login');
       return;
     }
     window.open(`${GAME_BASE_URL}?token=${encodeURIComponent(authToken)}`, '_blank', 'noopener');
   };
-
-  if (!isAuthenticated) {
-    return loading ? null : <Navigate to="/login" replace />;
-  }
 
   return (
     <div className="home-screen">
       <div className="home-stage">
         <TopMenu />
         <main className="home-panels">
-          <NewsFeed />
+          <section className="portal-panel news-panel" aria-labelledby="news-heading">
+            <h2 id="news-heading">News</h2>
+            <NewsFeed page={1} pageSize={3} />
+            <div className="news-pagination">
+              <Link className="more-news-button" to="/news">More News</Link>
+            </div>
+          </section>
           <section className="portal-panel welcome-panel" aria-labelledby="welcome-heading">
             <header className="welcome-heading">
-              <h1 id="welcome-heading">Welcome back, {player?.username}!</h1>
-              <p>Player Dashboard</p>
+              <h1 id="welcome-heading">
+                {isAuthenticated && player ? `Welcome back, ${player.username}!` : 'Welcome to Rise of Epochs'}
+              </h1>
+              {isAuthenticated && <p>Player Dashboard</p>}
             </header>
             <div className="welcome-features">
               <h2>Planned features</h2>
@@ -63,10 +60,21 @@ export function Home() {
                 ))}
               </ul>
             </div>
-            <div className="home-actions">
-              <button type="button" className="portal-button" onClick={handleGame}>Play Game</button>
-              <button type="button" className="portal-button logout-button" onClick={handleLogout}>Log Out</button>
-            </div>
+            {!loading && (
+              <div className="home-actions">
+                {isAuthenticated ? (
+                  <>
+                    <button type="button" className="portal-button" onClick={handleGame}>Play Game</button>
+                    <button type="button" className="portal-button logout-button" onClick={logout}>Log Out</button>
+                  </>
+                ) : (
+                  <>
+                    <Link className="portal-button" to="/login">Log In</Link>
+                    <Link className="portal-button" to="/register">Create Account</Link>
+                  </>
+                )}
+              </div>
+            )}
           </section>
         </main>
       </div>

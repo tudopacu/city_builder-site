@@ -159,6 +159,9 @@
 }
 
 .more-news-button {
+  display: grid;
+  place-items: center;
+  text-decoration: none;
   width: min(100%, clamp(260px, 29.426cqw, 492px));
   aspect-ratio: 492 / 72;
   min-height: 44px;
@@ -172,8 +175,7 @@
   text-indent: .146em;
   text-transform: uppercase;
 }
-.more-news-button:hover:enabled { filter: brightness(1.12); }
-.news-page-history { display: flex; align-items: center; gap: 8px; color: #dcc399; }
+.more-news-button:hover { filter: brightness(1.12); }
 
 .welcome-panel {
   padding: 1.1cqw 2.15cqw 3.95cqw;
@@ -202,6 +204,8 @@
 }
 .welcome-features img { width: 2.65cqw; height: 2.15cqw; object-fit: contain; }
 .home-actions { display: grid; gap: .85cqw; margin-top: 3.4cqw; }
+.home-actions a { display: grid; place-items: center; text-decoration: none; }
+.home-actions a:hover { filter: brightness(1.12); }
 .home-actions .logout-button { color: #fff0ce; filter: none; }
 .home-actions .logout-button::before {
   /* The Figma artwork includes the glow around the blue face. */

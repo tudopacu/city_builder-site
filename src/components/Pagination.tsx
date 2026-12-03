@@ -1,24 +1,20 @@
+import { Link } from 'react-router-dom';
+
 interface PaginationProps {
   currentPage: number;
   totalPages: number;
-  onPageChange: (page: number) => void;
 }
 
-export function Pagination({ currentPage, totalPages, onPageChange }: PaginationProps) {
+export function Pagination({ currentPage, totalPages }: PaginationProps) {
+  if (totalPages <= 1) return null;
+
   return (
-    <nav className="news-pagination" aria-label="News pages">
-      <button type="button" className="more-news-button" disabled={currentPage >= totalPages}
-        onClick={() => onPageChange(currentPage + 1)}>
-        More News
-      </button>
+    <nav className="archive-pagination" aria-label="News pages">
       {currentPage > 1 && (
-        <div className="news-page-history">
-          <button type="button" className="portal-button" onClick={() => onPageChange(currentPage - 1)}>
-            Previous
-          </button>
-          {totalPages >= currentPage && <span>Page {currentPage} of {totalPages}</span>}
-        </div>
+        <Link rel="prev" to={currentPage === 2 ? '/news' : `/news?page=${currentPage - 1}`}>← Newer news</Link>
       )}
+      <span aria-current="page">Page {currentPage} of {totalPages}</span>
+      {currentPage < totalPages && <Link rel="next" to={`/news?page=${currentPage + 1}`}>Older news →</Link>}
     </nav>
   );
 }

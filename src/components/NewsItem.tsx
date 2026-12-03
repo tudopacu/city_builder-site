@@ -8,13 +8,14 @@ const fallbackImage = '/images/home/news-landscape.png';
  */
 interface NewsItemProps {
   item: NewsItemType;
+  heading: 'h2' | 'h3';
 }
 
 /**
  * NewsItem Component
  * Displays a single news article with image on left and text on right
  */
-export function NewsItem({ item }: NewsItemProps) {
+export function NewsItem({ item, heading: Heading }: NewsItemProps) {
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     return date.toLocaleDateString('en-US', {
@@ -42,7 +43,7 @@ export function NewsItem({ item }: NewsItemProps) {
           if (currentTarget.getAttribute('src') !== fallbackImage) currentTarget.src = fallbackImage;
         }} />
       <div>
-        <h3>{item.title}</h3>
+        <Heading>{item.title}</Heading>
         <time dateTime={item.created_at}>{formatDate(item.created_at)}</time>
         <p>{item.content}</p>
       </div>

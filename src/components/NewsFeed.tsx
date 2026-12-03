@@ -1,32 +1,34 @@
 import { useEffect, useState } from 'react';
+import { Navigate } from 'react-router-dom';
 import { newsApi } from '../modules/newsApi';
 import type { NewsResponse } from '../types/news';
 import { NewsItem } from './NewsItem';
 import { Pagination } from './Pagination';
 
-const pageSize = 3;
+interface NewsFeedProps {
+  page: number;
+  pageSize: number;
+  paginate?: boolean;
+}
 
-export function NewsFeed() {
-  const [currentPage, setCurrentPage] = useState(1);
+export function NewsFeed({ page, pageSize, paginate = false }: NewsFeedProps) {
   const [response, setResponse] = useState<NewsResponse | null>(null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
-    newsApi.getNews(currentPage, pageSize).then((result) => {
+    newsApi.getNews(page, pageSize).then((result) => {
       if (active) setResponse(result);
     });
     return () => { active = false; };
-  }, [currentPage, attempt]);
+  }, [page, pageSize, attempt]);
 
-  const changePage = (page: number) => {
-    setResponse(null);
-    setCurrentPage(page);
-  };
+  if (paginate && response?.success && page > Math.max(1, response.totalPages)) {
+    return <Navigate to={response.totalPages > 1 ? `/news?page=${response.totalPages}` : '/news'} replace />;
+  }
 
   return (
-    <section className="portal-panel news-panel" aria-labelledby="news-heading">
-      <h2 id="news-heading">News</h2>
+    <>
       {!response ? (
         <p className="news-status" role="status">Loading news…</p>
       ) : !response.success ? (
@@ -41,11 +43,10 @@ export function NewsFeed() {
         <p className="news-status">No news articles available at the moment.</p>
       ) : (
         <div className="news-list">
-          {response.news.map((item) => <NewsItem key={item.id} item={item} />)}
+          {response.news.map((item) => <NewsItem key={item.id} item={item} heading={paginate ? 'h2' : 'h3'} />)}
         </div>
       )}
-      <Pagination currentPage={currentPage} totalPages={response?.success ? Math.ceil(response.total / pageSize) : 0}
-        onPageChange={changePage} />
-    </section>
+      {paginate && response?.success && <Pagination currentPage={page} totalPages={response.totalPages} />}
+    </>
   );
 }

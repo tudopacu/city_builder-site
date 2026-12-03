@@ -137,7 +137,7 @@ npm run lint
 - Username, email, and password validation
 - Password confirmation
 - Error handling and user feedback
-- Automatic login after successful registration
+- Return to the public news page after successful registration
 
 ### ✅ Player Login
 - Username and password authentication
@@ -148,16 +148,22 @@ npm run lint
 ### ✅ Player Logout
 - Secure logout with API call
 - Session cleanup
-- Redirect to login page
+- Stay on the public news page after logout
 
-### ✅ Protected Routes
-- Authentication state management
-- Conditional rendering based on auth status
+### ✅ Public News and Player Dashboard
+- The homepage shows the three newest articles. More News opens the public archive at `/news`.
+- Archive pages contain up to ten articles, newest first. Links such as `/news?page=2` can be bookmarked.
+- Signed-in players can launch the game from the dashboard
 - Persistent sessions across page refreshes
 
 ## API Integration
 
 The application expects the following API endpoints:
+
+### GET `/news?page=1&pageSize=10`
+
+Returns `news`, `page`, `pageSize`, `totalCount`, and `totalPages`. The server defaults
+to page 1 and ten articles per page. Articles with the same creation time are ordered by descending ID.
 
 ### POST `/register`
 Request:
@@ -216,7 +222,6 @@ Response:
 
 ## Future Enhancements
 
-- [ ] News feed integration
 - [ ] City management dashboard
 - [ ] Resource tracking
 - [ ] Leaderboards
