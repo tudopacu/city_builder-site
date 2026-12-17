@@ -1,0 +1,103 @@
+// =============================================================================
+// architecture.adl  -  city_builder-site (PlayerPortal)
+// =============================================================================
+// System view : /Users/tpascu/Personal/architecture.adl  (component PlayerPortal)
+// Evidence    : this repo's working tree as of 2026-12-17 (uncommitted: this file and the
+//               API-based session check in AuthContext, authApi, Home and PolicyPages).
+// Notation    : Acme-style ADL, see the system file for keywords.
+// =============================================================================
+
+System PlayerPortal = {
+  Property framework = "React 18.2, TypeScript 5.2, Vite 5.1, React Router 6.22, ESLint 8 (package.json)";
+  Property build = "npm run build = tsc && vite build. Served by nginx (nginx.conf); container port 80 (infra react-frontend.yaml), host port 8082.";
+  Property env = "VITE_API_URL, VITE_GAME_URL, VITE_CDN_URL, compiled in at build time. CI passes them as Docker build args: http://citybuilder.home.ro:8081, http://citybuilder.home.ro:8083 and http://citybuilder.home.ro:8084/html.";
+  Property lint = "npm run lint = eslint with --max-warnings 0";
+  Property tests = "No test files under src/.";
+  Property ci = ".github/workflows/deploy.yml, on push to master, self-hosted runner: build and push ghcr.io/tudopacu/city_builder-site:<sha>, then repository_dispatch 'update-image' (app react-frontend). The dispatch string is correct.";
+
+  Component App = {
+    Property files = "src/main.tsx, src/App.tsx, src/App.css, src/index.css";
+    Property routes = "/ (Home), /news (NewsPage), /login (Login), /register (Register), /terms and /privacy (PolicyPages.tsx)";
+  };
+
+  Component Auth = {
+    Property files = "src/contexts/AuthContext.tsx, src/contexts/useAuth.ts, src/types/auth.ts";
+    Property responsibility = "Keeps session state in memory only. On load it removes the localStorage keys earlier versions wrote (city_builder_user, city_builder_last_login_at) and calls validateSession, which asks authApi.session: 200 means signed in with the returned player, anything else means signed out. It checks again whenever the tab becomes visible. A generation counter stops a check that was in flight during login or logout from overwriting the newer state. Register does not log the player in. No Bearer token is sent.";
+    Property dependency = "auth_token is HttpOnly, so the portal never reads it. Session state depends on GET /game/get_player, which sits behind the API's AuthMiddleware.";
+  };
+
+  Component Api = {
+    Property files = "src/modules/authApi.ts, src/modules/newsApi.ts, src/config/config.ts";
+    Property calls = "POST {API_BASE_URL}/register, POST {API_BASE_URL}/login, POST {API_BASE_URL}/logout, GET {API_BASE_URL}/game/get_player (session check), GET {API_BASE_URL || '/api'}/news?page=&pageSize=";
+    Property config = "API_BASE_URL = VITE_API_URL ?? ''. GAME_BASE_URL = VITE_GAME_URL || 'http://localhost:8080' (the CMS port, see Drift). CDN_BASE_URL = VITE_CDN_URL ?? ''.";
+    Port http;
+  };
+
+  Component Pages = {
+    Property files = "src/components/Home.tsx, NewsPage.tsx, NewsFeed.tsx, NewsItem.tsx, Pagination.tsx, Login.tsx, Register.tsx, AuthField.tsx, AuthLayout.tsx, PortalPage.tsx, PolicyPages.tsx, TopMenu.tsx, PortalFrame.css, Home.css, Login.css, NewsPage.css, PortalPage.css";
+    Property responsibility = "Public news and archive (NewsPage, NewsFeed, NewsItem, Pagination), register and login forms (Login, Register, AuthField, AuthLayout), the portal frame (PortalPage), navigation (TopMenu), terms and privacy (PolicyPages). Play opens GAME_BASE_URL straight from the click, without a session check first, because Safari blocks window.open after an await. The game reports a signed-out player itself.";
+    Port game;
+    Port assets;
+  };
+
+  Component Types = {
+    Property files = "src/types/auth.ts, src/types/news.ts, src/vite-env.d.ts";
+    Property assets = "src/assets/background.jpg, src/assets/temple.png";
+  };
+
+  Component Edge = {
+    Property file = "nginx.conf";
+    Property routing = "Rewrites /login, /register, /terms, /privacy and /news to index.html. No proxy for /api or any other path.";
+    Port http;
+  };
+
+  // ---------------------------------------------------------------------------
+  // Connectors
+  // ---------------------------------------------------------------------------
+
+  Connector PortalToGameAPI = {
+    Property protocol = "HTTP/1.1 JSON with credentials (see system-level BrowserToGameAPI)";
+    Property endpoints = "POST /login, POST /register, POST /logout, GET /game/get_player, GET /news";
+    Role caller;     // Api.http
+    Role callee;     // GameAPI.http (VITE_API_URL, :8081)
+  };
+
+  Connector PortalLaunch = {
+    Property protocol = "Browser link to VITE_GAME_URL (:8083)";
+    Role source;     // Pages.game
+    Role target;     // GameClient.entry
+  };
+
+  Connector PortalAssets = {
+    Property protocol = "HTTP GET to VITE_CDN_URL (:8084/html)";
+    Role consumer;   // Pages.assets
+    Role provider;   // StaticAssets.http
+  };
+
+  Attachments {
+    Api.http to PortalToGameAPI.caller;
+    Pages.game to PortalLaunch.source;
+    Pages.assets to PortalAssets.consumer;
+    Edge.http to PortalAssets.provider;
+  };
+
+  // ---------------------------------------------------------------------------
+  // Drift
+  // ---------------------------------------------------------------------------
+
+  Drift SiteDrift = {
+    Property readmeEndpoints = "README documents POST /api/auth/login and POST /api/auth/logout with a Bearer token. Code posts to /login and /logout (no /api prefix) with credentials: include, and sends no Bearer token.";
+    Property emptyApiBase = "With VITE_API_URL empty, authApi posts to '/login' and '/register' on the portal's own nginx, which rewrites them to index.html, so they never reach the API. newsApi falls back to '/api/news', which nginx does not serve either. The two fallbacks disagree.";
+    Property gameDefault = "config.ts defaults GAME_BASE_URL to http://localhost:8080, which is the CMS port. Production sets VITE_GAME_URL to :8083.";
+    Property envExample = ".env.example sets VITE_API_URL=/api. That only works behind a proxy that is not in this repo.";
+    Property workflowName = ".github/workflows/deploy.yml is titled 'Deploy Phaser 3 Game' (copied from the game repo). The job builds this React site.";
+    Property playerIdType = "src/types/auth.ts declares Player.id as string. The API sends it as a number (dto.Player.Id, for example {\"id\":7}). Nothing compares ids today, so it has no visible effect yet.";
+  };
+
+  // ---------------------------------------------------------------------------
+  // Constraints
+  // ---------------------------------------------------------------------------
+
+  Constraint SessionCookie = "Requests use credentials: include, so the auth_token cookie set by GameAPI is sent. The portal does not build its own auth headers.";
+  Constraint NoSecrets = "VITE_* values are public, because they are compiled into the bundle. Never put a secret in a VITE_ variable.";
+  Constraint NewRoutes = "A new top-level route needs a matching location rule in nginx.conf, or it returns 404 on direct load.";

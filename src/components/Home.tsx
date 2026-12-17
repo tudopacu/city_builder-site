@@ -1,5 +1,4 @@
-import { useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { GAME_BASE_URL } from '../config/config';
 import { useAuth } from '../contexts/useAuth';
 import { NewsFeed } from './NewsFeed';
@@ -14,21 +13,12 @@ const plannedFeatures = [
 ];
 
 export function Home() {
-  const { isAuthenticated, loading, player, logout, validateSession } = useAuth();
-  const navigate = useNavigate();
+  const { isAuthenticated, loading, player, logout } = useAuth();
 
-  useEffect(() => {
-    if (isAuthenticated && !loading && !validateSession()) {
-      void logout();
-    }
-  }, [isAuthenticated, loading, logout, validateSession]);
-
-  const handleGame = async () => {
-    if (!validateSession()) {
-      await logout();
-      navigate('/login');
-      return;
-    }
+  // AuthProvider checks the session with the API on load and whenever this tab is shown again.
+  // The game is opened straight from the click because browsers such as Safari block
+  // window.open after an await; the game reports a signed-out player itself.
+  const handleGame = () => {
     window.open(GAME_BASE_URL, '_blank', 'noopener');
   };
 

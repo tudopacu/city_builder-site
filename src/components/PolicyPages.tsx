@@ -51,9 +51,10 @@ export function PrivacyPolicy() {
       <p>We associate your city, buildings, inventory and production with your player ID. This
         lets us process your moves and restore your progress when you return.</p>
       <h2>Cookies and browser storage</h2>
-      <p>Signing in sets an authentication cookie that expires after 24 hours. The portal also
-        keeps your player ID, username and sign-in time in your browser. Signing out clears
-        the session cookie and these local account details. Your saved city stays on the server.</p>
+      <p>Signing in sets an authentication cookie that expires after 24 hours. Scripts on the
+        page cannot read it; the portal asks the server who is signed in instead, and does not
+        keep your account details in browser storage. Signing out clears the session cookie.
+        Your saved city stays on the server.</p>
       <h2>Access and retention</h2>
       <p>The game’s administrators can access player records to manage accounts and operate the
         service. Server logs record the time, IP address, requested path and response status so

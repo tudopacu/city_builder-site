@@ -1,4 +1,4 @@
-import { createContext, useState, useCallback, ReactNode, useEffect } from 'react';
+import { createContext, useState, useCallback, ReactNode, useEffect, useRef } from 'react';
 import type { AuthState, RegisterRequest, LoginRequest } from '../types/auth';
 import { authApi } from '../modules/authApi';
 
@@ -9,7 +9,8 @@ export interface AuthContextType extends AuthState {
   register: (data: RegisterRequest) => Promise<boolean>;
   login: (data: LoginRequest) => Promise<boolean>;
   logout: () => Promise<void>;
-  validateSession: () => boolean;
+  /** Asks the API whether the session cookie is still valid and updates the state to match. */
+  validateSession: () => Promise<boolean>;
 }
 
 /**
@@ -18,14 +19,11 @@ export interface AuthContextType extends AuthState {
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 /**
- * Local storage keys
+ * Keys that earlier portal versions used to keep the player in localStorage. The session now
+ * lives only in the HttpOnly auth_token cookie and the API answers who is signed in, so these
+ * are removed when the portal loads.
  */
-const STORAGE_KEYS = {
-  PLAYER: 'city_builder_user',  //todo: change value to the proper name of the project
-  LAST_LOGIN_AT: 'city_builder_last_login_at',
-} as const;
-
-const SESSION_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+const LEGACY_STORAGE_KEYS = ['city_builder_user', 'city_builder_last_login_at'] as const;
 
 /**
  * Authentication Provider Props
@@ -46,50 +44,48 @@ export function AuthProvider({ children }: AuthProviderProps) {
     error: null,
   });
 
-  const validateSession = useCallback((): boolean => {
-    const userJson = localStorage.getItem(STORAGE_KEYS.PLAYER);
-    const lastLoginAt = localStorage.getItem(STORAGE_KEYS.LAST_LOGIN_AT);
-    const hasSessionCookie = document.cookie.split(';').some(cookie => /^auth_token=.+/.test(cookie.trim()));
-    const sessionAge = Date.now() - Number(lastLoginAt);
+  // Bumped by every login and logout, so a session check that was in flight when the player
+  // signed in or out cannot overwrite the newer state.
+  const authGeneration = useRef(0);
 
-    if (!userJson || !lastLoginAt || !hasSessionCookie || Number.isNaN(sessionAge) || sessionAge > SESSION_MAX_AGE_MS) {
-      localStorage.removeItem(STORAGE_KEYS.PLAYER);
-      localStorage.removeItem(STORAGE_KEYS.LAST_LOGIN_AT);
+  const validateSession = useCallback(async (): Promise<boolean> => {
+    const generation = authGeneration.current;
+    const response = await authApi.session();
+    const player = response.success ? response.player : undefined;
+
+    if (generation === authGeneration.current) {
       setState(prev => ({
         ...prev,
-        isAuthenticated: false,
-        player: null,
+        isAuthenticated: Boolean(player),
+        player: player ?? null,
         loading: false,
       }));
-      return false;
     }
 
-    return true;
+    return Boolean(player);
   }, []);
 
   /**
-   * Initialize auth state from local storage
+   * Initialize auth state from the API
    */
   useEffect(() => {
-    const userJson = localStorage.getItem(STORAGE_KEYS.PLAYER);
-    
-    if (validateSession() && userJson) {
-      try {
-        const user = JSON.parse(userJson);
-        setState({
-          isAuthenticated: true,
-          player: user,
-          loading: false,
-          error: null,
-        });
-      } catch {
-        localStorage.removeItem(STORAGE_KEYS.PLAYER);
-        localStorage.removeItem(STORAGE_KEYS.LAST_LOGIN_AT);
-        setState(prev => ({ ...prev, loading: false }));
+    LEGACY_STORAGE_KEYS.forEach(key => localStorage.removeItem(key));
+    void validateSession();
+  }, [validateSession]);
+
+  /**
+   * Check again when the player returns to the tab, so a session that expired or was ended
+   * elsewhere shows as signed out.
+   */
+  useEffect(() => {
+    const recheck = () => {
+      if (document.visibilityState === 'visible') {
+        void validateSession();
       }
-    } else {
-      setState(prev => ({ ...prev, loading: false }));
-    }
+    };
+
+    document.addEventListener('visibilitychange', recheck);
+    return () => document.removeEventListener('visibilitychange', recheck);
   }, [validateSession]);
 
   /**
@@ -97,12 +93,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
    */
   const register = useCallback(async (data: RegisterRequest): Promise<boolean> => {
     setState(prev => ({ ...prev, loading: true, error: null }));
-    
+
     const response = await authApi.register(data);
-    
+
     if (response.success  && response.player) {
-      localStorage.setItem(STORAGE_KEYS.PLAYER, JSON.stringify(response.player));
-      
       setState({
         isAuthenticated: false,
         player: null,
@@ -125,13 +119,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
    */
   const login = useCallback(async (data: LoginRequest): Promise<boolean> => {
     setState(prev => ({ ...prev, loading: true, error: null }));
-    
+
     const response = await authApi.login(data);
-    
+
     if (response.success && response.player) {
-      localStorage.setItem(STORAGE_KEYS.PLAYER, JSON.stringify(response.player));
-      localStorage.setItem(STORAGE_KEYS.LAST_LOGIN_AT, Date.now().toString());
-      
+      authGeneration.current += 1;
       setState({
         isAuthenticated: true,
         player: response.player,
@@ -160,10 +152,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     } catch (error) {
       void error;
     }
-    
-    localStorage.removeItem(STORAGE_KEYS.PLAYER);
-    localStorage.removeItem(STORAGE_KEYS.LAST_LOGIN_AT);
-    
+
+    authGeneration.current += 1;
     setState({
       isAuthenticated: false,
       player: null,

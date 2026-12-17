@@ -110,4 +110,37 @@ export const authApi = {
       };
     }
   },
+
+  /**
+   * Ask the API who is signed in. The auth_token cookie is HttpOnly, so page scripts cannot
+   * see it and this request is how the portal learns whether a session exists: 200 returns
+   * the player, 401 means no valid cookie, and 404 means the player no longer exists.
+   */
+  async session(): Promise<AuthResponse> {
+    try {
+      const response = await fetch(API_BASE_URL + `/game/get_player`, {
+        method: 'GET',
+        credentials: 'include',
+      });
+
+      if (!response.ok) {
+        return {
+          success: false,
+          message: response.status === 401 ? 'Not signed in' : 'Session check failed',
+        };
+      }
+
+      const result = await response.json();
+
+      return {
+        success: true,
+        player: result.player,
+      };
+    } catch (error) {
+      return {
+        success: false,
+        message: error instanceof Error ? error.message : 'Network error occurred',
+      };
+    }
+  },
 };
